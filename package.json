@@ -1,0 +1,28 @@
+{
+  "name": "pact-contract-tests",
+  "version": "1.0.0",
+  "description": "Consumer-driven contract testing with Pact and TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:consumer": "playwright test --project=consumer",
+    "test:provider": "playwright test --project=provider",
+    "test:schema": "playwright test --project=schema",
+    "demo:broken-contract": "BREAK_CONTRACT=true playwright test --project=provider",
+    "start:provider": "tsx provider/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@pact-foundation/pact": "^17.1.4",
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "private": true
+}

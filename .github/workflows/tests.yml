@@ -1,0 +1,60 @@
+name: Contract tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  PACT_DO_NOT_TRACK: "true"
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+      # Consumer tests write the contract, then the provider is verified against it.
+      - name: Consumer + provider contract tests, schema tests
+        run: npx playwright test
+
+      - name: Upload the contract (pact file)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pact-contract
+          path: pacts/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
+
+  # Demo: the provider renames "price" to "cost". The contract test must catch it.
+  # This job passes only if the provider verification FAILS.
+  broken-contract-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate the contract
+        run: npm run test:consumer
+      - name: Verify a provider that breaks the contract (expected to fail)
+        run: |
+          if npm run demo:broken-contract; then
+            echo "::error::The broken provider passed verification. The contract test did not catch the change."
+            exit 1
+          fi
+          echo "Contract break detected as expected. See the mismatch details above."
